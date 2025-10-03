@@ -249,17 +249,17 @@
 
 * ### 2024-10 [Lineage-roth](https://wiki.lineageos.org/devices/roth/build/) attempt
 
-* repo sync  
-* source build/envsetup.sh  
-* breakfast roth  
-* ./extract-files.sh ← get the files\!  
-* croot  
-* brunch roth  
-* → “\#\#\#\# make failed to build some targets (01:13 (mm:ss)) \#\#\#\#”  
-  Edit prebuilts/sdk/tools/jack, remove the –no-proxy  
-* brunch roth  
-* → \#\#\#\# make completed successfully (08:34 (mm:ss)) \#\#\#\#  
-* `281224266 Oct 18 15:34 lineage_roth-ota-2bc39f42f6.zip`
+  * repo sync  
+  * source build/envsetup.sh  
+  * breakfast roth  
+  * ./extract-files.sh ← get the files\!  
+  * croot  
+  * brunch roth  
+  * → “\#\#\#\# make failed to build some targets (01:13 (mm:ss)) \#\#\#\#”  
+    Edit prebuilts/sdk/tools/jack, remove the –no-proxy  
+  * brunch roth  
+  * → \#\#\#\# make completed successfully (08:34 (mm:ss)) \#\#\#\#  
+  * `281224266 Oct 18 15:34 lineage_roth-ota-2bc39f42f6.zip`
 
 * ### 2024-11-22 pull blobs from official Shield update
 
