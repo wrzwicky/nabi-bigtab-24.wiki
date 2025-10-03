@@ -35,5 +35,5 @@ I'm having a hard time finding decisive info that I can follow, so I'll publish 
 * Info collected so far: [[Link Zoo]]
 * [[Development Diary]]
 * [[Partition Analysis]]
-* [[Tegra4 Boot Process]]
+* [[Bootup, BCT, APX, and SBK]]
 
