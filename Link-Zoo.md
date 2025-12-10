@@ -20,8 +20,8 @@
   * [“StarKissed” custom kernel](https://xdaforums.com/t/kernel-shield-portable-kernel-development-incl-guide.2920725/)  
   * [Linux on Shield](https://github.com/linux-shield) \- [discussion](https://forums.evga.com/Guide-RootingUnlockingCustom-Recovery-Tegra-Note-7-on-43-m2078313.aspx)  
   * downloads at nvidia, [filtered](https://developer.nvidia.com/tools-downloads#?search=shield%20portable). “update 101” is 4.4; 103 is first 5.1  
-* nVidia Tegra Note 7  
-  * [TN7 link zoo](https://xdaforums.com/t/tegra-note-discoveries.2570807/)  
+* nVidia Tegra Note 7
+  * A [TN7 link zoo](https://xdaforums.com/t/tegra-note-discoveries.2570807/) by [e8hffff](https://xdaforums.com/m/e8hffff.3399030/#recent-content)
   * nVidia says “We post TegraNote code on [http://nv-tegra.nvidia.com/](http://nv-tegra.nvidia.com/)”  
   * \[vid\] [Rooting Tegra Note 7](https://www.youtube.com/watch?v=kzB8Z6En4jU)  
     * [His homepage](https://rootjunky.com/)  
