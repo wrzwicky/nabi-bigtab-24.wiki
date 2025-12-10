@@ -633,3 +633,96 @@
   * nvflash \-bct \-bl \-odmdata → multiple BULK SUBMIT/COMPLETE pairs, then SUBMIT and hang; COMPLETE on ^C  
   * repeat → SUBMIT and hang; COMPLETE on ^C  
 * **Giving up,** nvflash doesn’t give good enough feedback. Plus I can flash partitions from fastboot. If further research desired, fusee-tools uses nvflash for some of its hacking, so see what commands they’re issuing.
+
+### 2025-10-3 practice building Android
+
+* build generic  
+  * `source build/envsetup.sh`  
+  * `lunch aosp_arm-eng`  
+  * `make clean`  
+  * my ‘make-loud’ script  
+    * `make -j7 showcommands > aosp-build-stdout 2> aosp-build-stderr`  
+    * make 3.82 is in home/bin so ‘make’ and ‘m’ commands work  
+    * DONE\! Patches from 4-17 still work.  
+    * Less than 50 mins with \-j7  
+* start new shell, try my custom fuhu/bigtab  
+  * source build/envsetup.sh  
+  * lunch aosp\_bigtab-eng  
+  * **no** clean  
+  * make-loud  
+    * failed, no rule to make ‘kernel’  
+    * ?  
+  * make-loud  
+* make new minimal dev tree  
+  * see [elinux](https://elinux.org/Android_Device), [stackoverflow](https://stackoverflow.com/a/11353248/1868224)  
+  *   
+  * building into device/fuhu/bigtab  
+  * build/envsetup.sh  
+    * runs vendorsetup.sh  
+  * lunch \<codename\>-eng (i.e. aosp\_bigtab)  
+    * loads [AndroidProducts.mk](http://AndroidProducts.mk)  
+      * looks in $PRODUCT\_MAKEFILES for file named \<codename\>.mk \-OR- an entry like \<codename\>:\<file\>  
+    * loads the matching file  
+      * checks for PRODUCT\_BRAND, PRODUCT\_NAME to be defined, and PRODUCT\_NAME matches \<codename\>  
+      * also needs PRODUCT\_DEVICE  
+    * defines TARGET\_PRODUCT \= \<codename\>  
+    * defines TARGET\_DEVICE \= PRODUCT\_DEVICE from your product makefile  
+    * looks for `BoardConfig.mk` in `board/$(TARGET_DEVICE)/` then `device/*/$(TARGET_DEVICE)/` then `vendor/*/$(TARGET_DEVICE)/`  –  
+      * loads it  
+      * checks for TARGET\_ARCH, TARGET\_CPU\_ABI to be defined  
+* next step:  
+  * add nv ‘roth’ to 442, compile that  
+    * I can only find cm-12.0, which is Android 5.0. Gonna try it. Using the one from github/TeamWin  
+    * “Can not locate config makefile”  
+      * add AndroidProducts, add full\_roth-eng to vendorsetup  
+    * failed, missing btmacwriter prebuild, need ‘proprietary-files’ from existing rom  
+      * nv-recovery-image-shield-update101 has most files, missing:  
+        * system/lib/libEGL\_tegra\_impl.so  
+        * system/lib/libGLESv1\_CM\_tegra\_impl.so  
+        * system/lib/libGLESv2\_tegra\_impl.so  
+        * system/lib/libnvtnr.so  
+        * system/vendor/firmware/bcm43241/fw\_bcmdhd\_apsta.bin  
+      * some are in update110  
+    * FINISHED, built more than my bigtab device, but very incomplete.  
+  * make new bigtab, inherit roth?
+
+### 2025-12-2 ask ChatGPT about APX
+
+* (nvflash hangs)  
+  * Nabi devices (including BigTab, DreamTab, and Jr.) use **Secure Boot**, meaning:  
+    * The boot ROM accepts only **signed bootloaders**  
+    * NVFlash/tegraflash requires the **SBK/PKC keys** to authenticate  
+    * Without these keys, the device enters APX, but any command **silently fails or hangs**  
+  * This is identical to early Tegra-secure Android tablets (Xoom, TF tablet family, some Surface models).  
+  * you cannot:  
+    * Reflash a new bootloader  
+    * Restore eMMC partitions below the fastboot layer  
+    * Use APX/NVFlash to rewrite early-boot components  
+* It also said **BCT is signed so cannot be replaced.**  
+* “No — the SBK you got from Fusee Gelee is not a valid SBK for a Tegra 4 (T114).”  
+  * ➡️ Fusee Gelee does NOT work on Tegra 4, and  
+  * ➡️ It cannot extract the Secure Boot Key from any Tegra chip, even on Tegra X1 where the exploit does work.  
+* (fastboot getvar hangs)  
+  * Some devices respond only to vendor OEM commands:  
+    * fastboot oem device-info  
+    * fastboot oem unlock  
+    * fastboot oem unlock-go  
+* (can identify partitions?)
+  * WOD \= “Write-Once / OEM Data” (SKU / region / factory flags)  
+  * WOD \= static SKU/region info, almost all zeroes.  
+  * ASD \= dynamic/factory identifiers, unique per device, small but critical.  
+  * it thinks the nv signed bootloader is in mmcblk0boot\*  
+  * mmcblk0boot0 — You said no legible strings, 4 MB raw but compresses to \~10 KB. Interpretation:  
+    * This is almost certainly the encrypted / signed low-level bootloader stage (MB1 / SBL / LK).  
+    * The high compression indicates mostly zeros or random-looking data → typical of a signed binary.  
+    * This matches what we know: Tegra 4 boot0 is SBK-protected; you cannot read meaningful strings, verify contents, or modify it without the secret key.  
+    * ✅ Conclusion: Boot0 contains the immutable, signed, encrypted early bootloader, which is normal.  
+  * mmcblk0boot1 — contains partition names and debug strings. Interpretation: Boot1 contains:  
+    * The BCT (Boot Configuration Table) — mapping physical NAND/eMMC partitions to logical names.  
+    * Some initial partition data / small partition table descriptors.  
+    * Possibly early firmware code / checks (the debug strings suggest error messages in NAND I/O routines).  
+    * Metadata used by nvboot / early kernel / bootloader to enumerate partitions.  
+* test SBK using nvflash?  
+  * I tried what it said, plus variants, plus different version of nvflash. It says ‘started’, pauses, then returns with no message. Sending the command repeatedly yields the exact same behavior every time.  
+* [discussion](https://forums.developer.nvidia.com/t/further-documentation-about-secure-boot/248310/3) suggests PKC is for signing, SBK is for encrypting, KEK encrypts other keys.  
+  * [video](https://www.brainshark.com/1/player/nvidia?dm=5&pause=1&nrs=1&r3f1=CBF18FDCD0DD8597C79CF689DDCDDD91DC8D8CFC97C7D0CBCD96868CF09FC1C180DCD785D5&custom=jetson_security_secureboot) supports this: PKC=public key cryptography, SBK=secure boot key.
