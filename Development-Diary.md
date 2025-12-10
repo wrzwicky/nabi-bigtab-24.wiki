@@ -726,3 +726,51 @@
   * I tried what it said, plus variants, plus different version of nvflash. It says ‘started’, pauses, then returns with no message. Sending the command repeatedly yields the exact same behavior every time.  
 * [discussion](https://forums.developer.nvidia.com/t/further-documentation-about-secure-boot/248310/3) suggests PKC is for signing, SBK is for encrypting, KEK encrypts other keys.  
   * [video](https://www.brainshark.com/1/player/nvidia?dm=5&pause=1&nrs=1&r3f1=CBF18FDCD0DD8597C79CF689DDCDDD91DC8D8CFC97C7D0CBCD96868CF09FC1C180DCD785D5&custom=jetson_security_secureboot) supports this: PKC=public key cryptography, SBK=secure boot key.
+
+### 2025-12-9 see if Google Antigravity (AI dev app) can make new device
+
+* Review:  
+  * device/fuhu/bigtab  \== current attempt  
+  * device/fuhu/DMTAB-NV24A  \== from SebaUbuntu's TWRP device tree generator  
+  * device/fuhu/proprietary files  \== prebuild libs and kernel  
+  * cd android-443  
+  * . build/envsetup.sh  
+  * lunch aosp\_bigtab24-eng  
+  * make \-j6  
+* partial builds? maybe:  
+  * “open your Android.mk or Android.bp of the module you want to build, and look for variable MODULE\_NAME. Then from the root of the project, ‘mm $MODULE\_NAME’ “  
+  * make "module name" \-j8  
+* python probs  
+  * installed pyenv, ‘pyenv install 2’ (had to install build-time packages too)  
+  * pyenv local 2  
+  * pip install virtualenv  
+  * virtualenv .venv  
+* while GA was thinking, I found bad PARTITION\_SIZE numbers  
+  * fixed, did make  
+  * worked, though some files went to out..bigtab and some into out..generic  
+  * 577m system, 210m userdata, 96m cache  
+* went round and round with the AI, nothing really worked but it led me to check a bunch of things. In the end, I undid them, then ‘make clobber’ as suggested by the AI, then ‘make \-j6’ and wait.  
+  * → uh, it actually worked. I finally have a custom system.img.  
+  * 275M system.img and no others  
+  *   
+  * lots of apps missing  
+  * extras and missings in /bin  
+  * lots missing from /etc  
+  * **lots of changes in cacerts** \- can update to something modern?  
+  * missing stuff in /framework  
+  * extra libs in /lib include EGL  
+  * missing /lib/modules  
+  * missing Fuhu and Google from /priv-app  
+  * added whole /tts dir  
+  * missing /vendor  
+  * added lots in /xbin  
+  *   
+  * camera stuff missing  
+  * nvidia and tegra stuff is missing  
+  * Python 2.6 missing  
+  * sound stuff missing   
+  * wifi stuff missing  
+  * 
+  * → looks reasonable, might be able to run this as-is  
+* **next:** any optional AOSP modules to add? and add nvidia, wifi, sound.  
+  * eventually, clean up manifest
